@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A1 Warm-Up Arena: True or Lie &amp; Emoji Battle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .panel-pop {
+      animation: panelPop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes panelPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake-wrong {
+      animation: shakeWrong 0.28s ease-in-out;
+    }
+    @keyframes badgeBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .badge-bounce {
+      animation: badgeBounce 0.35s ease-in-out;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP ARENA HEADER & WORDLIST BAR                                       -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <!-- Title & Level -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-600 via-violet-600 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-sm">
+            ⚡
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-xl font-black tracking-tight text-slate-900">
+                A1 Warm-Up Arena: True or Lie &amp; Emoji Battle
+              </h1>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-fuchsia-100 text-fuchsia-900">
+                A1 Teens • 3–5 Mins
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">
+              Grammar: <strong>to be negative</strong> (<code>'m not</code>, <code>isn't</code>, <code>aren't</code>) + Lesson Adjectives
+            </p>
+          </div>
+        </div>
+
+        <!-- Teacher Guide & Wordlist Toggle -->
+        <div class="flex items-center gap-2">
+          <button id="btnToggleWordlist" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition cursor-pointer">
+            <span id="wordlistToggleText">📗 Wordlist: ON</span>
+          </button>
+
+          <button id="btnToggleTeacherGuide" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition cursor-pointer">
+            <span id="teacherGuideText">🎓 Teacher Guide: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Wordlist Pill Bar -->
+      <div id="wordlistBar" class="pb-2.5 flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-black uppercase tracking-wider text-emerald-800 mr-1">Target Wordlist:</span>
+        <button type="button" data-speak="bad, good" class="speak-pill px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold cursor-pointer">bad ↔ good 🔊</button>
+        <button type="button" data-speak="friendly, unfriendly" class="speak-pill px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold cursor-pointer">friendly ↔ unfriendly 🔊</button>
+        <button type="button" data-speak="active, lazy" class="speak-pill px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold cursor-pointer">active ↔ lazy 🔊</button>
+        <button type="button" data-speak="boring, fun" class="speak-pill px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold cursor-pointer">boring ↔ fun 🔊</button>
+        <span class="hidden md:inline-block ml-auto text-xs font-bold text-slate-500">
+          I <strong class="text-fuchsia-700">'m not</strong> • He/She <strong class="text-violet-700">isn't</strong> • We/They <strong class="text-sky-700">aren't</strong>
+        </span>
+      </div>
+
+      <!-- 3 Game Tabs -->
+      <nav aria-label="Warm-Up Games" class="flex overflow-x-auto pb-3 pt-1 gap-2 no-scrollbar">
+        <button type="button" data-game="lie" class="game-tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-violet-600 text-white shadow-xs">
+          <span>🕵️</span>
+          <span>1. Emoji Lie Detector (8)</span>
+        </button>
+
+        <button type="button" data-game="spinner" class="game-tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <span>🎡</span>
+          <span>2. 2 Truths &amp; 1 Lie Spinner</span>
+        </button>
+
+        <button type="button" data-game="blitz" class="game-tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <span>⚡</span>
+          <span>3. 60-Second Blitz!</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN GAME ARENA                                                       -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- GAME 1: EMOJI LIE DETECTOR                                          -->
+    <!-- =================================================================== -->
+    <section id="game-panel-lie" class="game-panel panel-pop space-y-6">
+      <div class="teacher-guide-box bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-950">
+            🎓 Teacher Guide • Game 1: Emoji Lie Detector (3–4 mins)
+          </span>
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-200/80 text-xs font-bold text-amber-950">
+            Whole Class / Pairs • Speaking + Form Check
+          </span>
+        </div>
+        <p class="text-sm text-amber-950 leading-relaxed">
+          Each card shows a big emoji + a <strong>FALSE</strong> statement about Brian, Bella, Albert &amp; Fiona, Spain, France, or the student! Have teens tap the right short negative reply (<strong>"No, he isn't!"</strong> / <strong>"No, they aren't!"</strong> / <strong>"No, I'm not!"</strong>) and say the full correction out loud before flipping!
+        </p>
+      </div>
+
+      <!-- Score & Controls Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-xl bg-violet-100 text-violet-900 text-xs sm:text-sm font-black">
+            Lies Busted: <span id="lieScoreCount">0</span> / 8
+          </span>
+          <span id="lieFeedbackToast" class="text-xs sm:text-sm font-extrabold text-slate-500">
+            Tap the right short reply on any card!
+          </span>
+        </div>
+        <button id="btnResetLies" type="button"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs cursor-pointer">
+          ↺ Reset All Cards
+        </button>
+      </div>
+
+      <!-- 8 Emoji Lie Detector Cards Grid -->
+      <div id="emojiLieGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- GAME 2: 2 TRUTHS & 1 LIE SPINNER (SPEAKING IN PAIRS)                -->
+    <!-- =================================================================== -->
+    <section id="game-panel-spinner" class="game-panel hidden space-y-6">
+      <div class="teacher-guide-box bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-950">
+            🎓 Teacher Guide • Game 2: 2 Truths &amp; 1 Lie Spinner (4–5 mins)
+          </span>
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-200/80 text-xs font-bold text-amber-950">
+            Pair Speaking • 45s Timer + Partner Guess
+          </span>
+        </div>
+        <p class="text-sm text-amber-950 leading-relaxed">
+          Spin a topic card! Student A has <strong>45 seconds</strong> to say <strong>2 TRUE sentences</strong> and <strong>1 LIE</strong> using <code>'m not</code> / <code>isn't</code> / <code>aren't</code> + the wordlist adjectives. Student B guesses which sentence is the lie—record the score on the Partner Guesses tracker!
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Topic Wheel / Card Generator -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span id="spinnerRoundBadge" class="px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-900 text-xs font-black uppercase">
+              Topic 1 of 6
+            </span>
+            <button id="btnSpinTopic" type="button"
+              class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-700 hover:to-violet-700 text-white font-black text-xs sm:text-sm shadow-sm transition cursor-pointer">
+              🎡 Spin New Topic!
+            </button>
+          </div>
+
+          <!-- Topic Showcase Card -->
+          <div id="spinnerCardDisplay" class="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-sky-600 text-white shadow-md space-y-4">
+            <div class="flex items-center gap-4">
+              <div id="spinnerEmoji" class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-4xl shadow-inner">
+                🧑
+              </div>
+              <div>
+                <span class="text-xs font-black uppercase tracking-wider text-indigo-200">Speaking Topic</span>
+                <h2 id="spinnerTopicTitle" class="text-2xl sm:text-3xl font-black tracking-tight">Me (About Myself)</h2>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/15 border border-white/20 space-y-1.5">
+              <p class="text-xs font-black uppercase tracking-wider text-amber-300">A1 Example (2 Truths + 1 Lie):</p>
+              <p id="spinnerExampleLines" class="text-xs sm:text-sm font-semibold leading-relaxed text-white">
+                1. "I'm not lazy."<br/>
+                2. "I'm not from France."<br/>
+                3. "I'm not friendly." ← <em>(Lie!)</em>
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Topic Pills -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-topic-idx="0" class="topic-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-violet-100 text-violet-900 cursor-pointer">🧑 Me</button>
+            <button type="button" data-topic-idx="1" class="topic-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">👯 My Best Friend</button>
+            <button type="button" data-topic-idx="2" class="topic-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">🏫 My School / Class</button>
+            <button type="button" data-topic-idx="3" class="topic-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">🎮 My Weekend</button>
+            <button type="button" data-topic-idx="4" class="topic-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">🎬 Cartoons / Games</button>
+            <button type="button" data-topic-idx="5" class="topic-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">🌍 Brian &amp; Bella</button>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: 45s Speaking Timer + Partner Guesses Voting Tracker -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- 45-Second Speaking Timer -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs text-center space-y-3">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-400">45-Second Speaking Timer</span>
+            <div id="spinTimerDisplay" class="text-5xl font-black tabular-nums text-violet-600">
+              00:45
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="spinTimerBar" class="h-full bg-violet-600 transition-all duration-300" style="width: 100%;"></div>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <button id="btnSpinStart" type="button"
+                class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm cursor-pointer">
+                ▶ Start 45s
+              </button>
+              <button id="btnSpinPause" type="button"
+                class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs sm:text-sm cursor-pointer">
+                ⏸
+              </button>
+              <button id="btnSpinReset" type="button"
+                class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs sm:text-sm cursor-pointer">
+                ↺
+              </button>
+            </div>
+          </div>
+
+          <!-- Partner Guesses Voting Tracker -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-black text-slate-900">🕵️ Partner Guesses!</h3>
+              <button id="btnResetPartnerVotes" type="button"
+                class="text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer">
+                Reset
+              </button>
+            </div>
+            <p class="text-xs text-slate-500">Which sentence was the LIE? Tap #1, #2, or #3 to vote!</p>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" data-guess-num="1"
+                class="guess-vote-btn p-3 rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 text-center transition cursor-pointer">
+                <span class="block text-xs font-black text-sky-800">Sentence #1</span>
+                <span id="guessCount1" class="block text-2xl font-black text-slate-900 mt-1">0</span>
+              </button>
+
+              <button type="button" data-guess-num="2"
+                class="guess-vote-btn p-3 rounded-2xl border-2 border-fuchsia-200 bg-fuchsia-50 hover:bg-fuchsia-100 text-center transition cursor-pointer">
+                <span class="block text-xs font-black text-fuchsia-800">Sentence #2</span>
+                <span id="guessCount2" class="block text-2xl font-black text-slate-900 mt-1">0</span>
+              </button>
+
+              <button type="button" data-guess-num="3"
+                class="guess-vote-btn p-3 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-center transition cursor-pointer">
+                <span class="block text-xs font-black text-amber-800">Sentence #3</span>
+                <span id="guessCount3" class="block text-2xl font-black text-slate-900 mt-1">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- GAME 3: 60-SECOND BLITZ — FIX THE SENTENCE!                         -->
+    <!-- =================================================================== -->
+    <section id="game-panel-blitz" class="game-panel hidden space-y-6">
+      <div class="teacher-guide-box bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-950">
+            🎓 Teacher Guide • Game 3: 60-Second Blitz: Fix the Sentence! (2–3 mins)
+          </span>
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-200/80 text-xs font-bold text-amber-950">
+            Fast Reflexes • Negative Chunk + Opposite Adjective
+          </span>
+        </div>
+        <p class="text-sm text-amber-950 leading-relaxed">
+          Hit <strong>Start 60s Blitz!</strong> A positive sentence appears (e.g., <em>"Brian is lazy."</em>). Teens shout and tap the matching <strong>negative verb + opposite adjective</strong> (<code>isn't active</code>) as fast as possible to build a streak before 00:00!
+        </p>
+      </div>
+
+      <!-- Blitz Arena Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <!-- Top HUD: Timer, Score, Streak -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+          <div class="p-4 rounded-2xl bg-slate-900 text-white text-center">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-400 block">Time Left</span>
+            <span id="blitzTimerDisplay" class="text-2xl sm:text-4xl font-black tabular-nums text-amber-400">01:00</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-violet-50 border border-violet-200 text-center">
+            <span class="text-[11px] font-black uppercase tracking-wider text-violet-700 block">Score</span>
+            <span id="blitzScoreDisplay" class="text-2xl sm:text-4xl font-black tabular-nums text-violet-900">0</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+            <span class="text-[11px] font-black uppercase tracking-wider text-amber-800 block">Streak 🔥</span>
+            <span id="blitzStreakDisplay" class="text-2xl sm:text-4xl font-black tabular-nums text-amber-950">0</span>
+          </div>
+        </div>
+
+        <!-- Prompt Box -->
+        <div id="blitzStageBox" class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-50 to-indigo-50/70 border-2 border-indigo-200 text-center space-y-4">
+          <span id="blitzPromptBadge" class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-black uppercase">
+            Flip to Opposite Meaning!
+          </span>
+
+          <div class="space-y-1">
+            <p class="text-xs font-bold uppercase text-slate-400">Original Sentence:</p>
+            <h2 id="blitzOriginalSentence" class="text-2xl sm:text-4xl font-black text-slate-900">
+              Press "Start 60s Blitz" to Play!
+            </h2>
+          </div>
+
+          <div id="blitzTargetFrame" class="hidden pt-2">
+            <p class="text-lg sm:text-2xl font-extrabold text-indigo-900">
+              👉 <span id="blitzSubjectPrefix">Brian</span>
+              <span class="inline-block px-4 py-1 rounded-xl bg-white border-2 border-dashed border-indigo-400 text-indigo-600 mx-1">
+                [ ??? ]
+              </span>
+            </p>
+          </div>
+
+          <p id="blitzFeedbackBanner" class="text-sm font-extrabold text-slate-500 min-h-[24px]"></p>
+        </div>
+
+        <!-- 4 Multiple Choice Negative Chunks -->
+        <div id="blitzChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Start / Restart Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btnStartBlitz" type="button"
+            class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-sm sm:text-base shadow-md transition cursor-pointer">
+            ⚡ Start 60s Blitz!
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SELF-CONTAINED JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES / SAFE DOM)     -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DATA FOR ALL 3 WARM-UP GAMES
+    // =========================================================================
+    const LIE_CARDS = [
+      {
+        id: 1,
+        emoji: "😴",
+        falseStatement: "Brian is lazy.",
+        shortOptions: ["No, he isn't!", "No, they aren't!", "No, I'm not!"],
+        correctShort: "No, he isn't!",
+        correction: "No, he isn't! Brian isn't lazy. He is active!"
+      },
+      {
+        id: 2,
+        emoji: "😠",
+        falseStatement: "Bella is unfriendly.",
+        shortOptions: ["No, she isn't!", "No, we aren't!", "No, I'm not!"],
+        correctShort: "No, she isn't!",
+        correction: "No, she isn't! Bella isn't unfriendly. She is friendly and fun!"
+      },
+      {
+        id: 3,
+        emoji: "🏃‍♂️🏃‍♀️",
+        falseStatement: "Albert and Fiona are active.",
+        shortOptions: ["No, he isn't!", "No, they aren't!", "No, I'm not!"],
+        correctShort: "No, they aren't!",
+        correction: "No, they aren't! Albert and Fiona aren't active. They are lazy!"
+      },
+      {
+        id: 4,
+        emoji: "🇪🇸",
+        falseStatement: "We are from Spain.",
+        shortOptions: ["No, we aren't!", "No, she isn't!", "No, he isn't!"],
+        correctShort: "No, we aren't!",
+        correction: "No, we aren't! We aren't from Spain!"
+      },
+      {
+        id: 5,
+        emoji: "🇫🇷",
+        falseStatement: "You are from France.",
+        shortOptions: ["No, I'm not!", "No, he isn't!", "No, they aren't!"],
+        correctShort: "No, I'm not!",
+        correction: "No, I'm not! I'm not from France!"
+      },
+      {
+        id: 6,
+        emoji: "🥱",
+        falseStatement: "Our English class is boring.",
+        shortOptions: ["No, it isn't!", "No, they aren't!", "No, I'm not!"],
+        correctShort: "No, it isn't!",
+        correction: "No, it isn't! Our English class isn't boring. It is fun!"
+      },
+      {
+        id: 7,
+        emoji: "👎",
+        falseStatement: "Pizza and ice cream are bad.",
+        shortOptions: ["No, it isn't!", "No, they aren't!", "No, I'm not!"],
+        correctShort: "No, they aren't!",
+        correction: "No, they aren't! Pizza and ice cream aren't bad. They are good!"
+      },
+      {
+        id: 8,
+        emoji: "🦥",
+        falseStatement: "You are lazy and boring.",
+        shortOptions: ["No, I'm not!", "No, she isn't!", "No, we aren't!"],
+        correctShort: "No, I'm not!",
+        correction: "No, I'm not! I'm not lazy and I'm not boring. I am active and fun!"
+      }
+    ];
+
+    const SPINNER_TOPICS = [
+      {
+        emoji: "🧑",
+        title: "Me (About Myself)",
+        example: "1. \"I'm not lazy.\"<br/>2. \"I'm not from France.\"<br/>3. \"I'm not friendly.\" ← <em>(Lie!)</em>"
+      },
+      {
+        emoji: "👯",
+        title: "My Best Friend",
+        example: "1. \"My friend isn't boring.\"<br/>2. \"He/She isn't unfriendly.\"<br/>3. \"He/She isn't active.\" ← <em>(Lie!)</em>"
+      },
+      {
+        emoji: "🏫",
+        title: "My School / Class",
+        example: "1. \"Our class isn't boring.\"<br/>2. \"We aren't lazy students.\"<br/>3. \"English isn't fun.\" ← <em>(Lie!)</em>"
+      },
+      {
+        emoji: "🎮",
+        title: "My Weekend",
+        example: "1. \"My weekends aren't bad.\"<br/>2. \"Sunday isn't boring.\"<br/>3. \"I'm not active on Saturday.\" ← <em>(Lie!)</em>"
+      },
+      {
+        emoji: "🎬",
+        title: "Cartoons / Video Games",
+        example: "1. \"My favorite game isn't boring.\"<br/>2. \"The heroes aren't lazy.\"<br/>3. \"Good games aren't fun.\" ← <em>(Lie!)</em>"
+      },
+      {
+        emoji: "🌍",
+        title: "Brian, Bella, Albert & Fiona",
+        example: "1. \"Brian isn't lazy.\"<br/>2. \"Albert and Fiona aren't active.\"<br/>3. \"Bella isn't fun.\" ← <em>(Lie!)</em>"
+      }
+    ];
+
+    const BLITZ_QUESTIONS = [
+      {
+        original: "Brian is lazy.",
+        subject: "Brian",
+        correct: "isn't active",
+        options: ["isn't active", "aren't active", "'m not lazy", "isn't friendly"]
+      },
+      {
+        original: "Albert and Fiona are active.",
+        subject: "Albert and Fiona",
+        correct: "aren't lazy",
+        options: ["isn't lazy", "aren't lazy", "'m not active", "aren't boring"]
+      },
+      {
+        original: "I am boring.",
+        subject: "I",
+        correct: "'m not fun",
+        options: ["isn't fun", "aren't fun", "'m not fun", "'m not bad"]
+      },
+      {
+        original: "Bella is unfriendly.",
+        subject: "Bella",
+        correct: "isn't friendly",
+        options: ["aren't friendly", "isn't friendly", "'m not friendly", "isn't bad"]
+      },
+      {
+        original: "The movies are bad.",
+        subject: "The movies",
+        correct: "aren't good",
+        options: ["isn't good", "aren't good", "'m not good", "aren't lazy"]
+      },
+      {
+        original: "We are lazy.",
+        subject: "We",
+        correct: "aren't active",
+        options: ["isn't active", "'m not active", "aren't active", "aren't good"]
+      },
+      {
+        original: "The game is boring.",
+        subject: "The game",
+        correct: "isn't fun",
+        options: ["aren't fun", "'m not fun", "isn't fun", "isn't bad"]
+      },
+      {
+        original: "I am unfriendly.",
+        subject: "I",
+        correct: "'m not friendly",
+        options: ["'m not friendly", "isn't friendly", "aren't friendly", "'m not lazy"]
+      },
+      {
+        original: "Our teachers are bad.",
+        subject: "Our teachers",
+        correct: "aren't good",
+        options: ["isn't good", "aren't good", "'m not good", "aren't friendly"]
+      },
+      {
+        original: "My friend is lazy.",
+        subject: "My friend",
+        correct: "isn't active",
+        options: ["aren't active", "isn't active", "'m not active", "isn't fun"]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & SAFE SPEECH HELPER
+    // =========================================================================
+    let teacherGuideOn = true;
+    let wordlistOn = true;
+
+    // Game 1 State
+    let lieFlipped = {}; // { id: true }
+    let lieScore = 0;
+
+    // Game 2 State
+    let topicIdx = 0;
+    let spinTimeLeft = 45;
+    let spinTimerId = null;
+    let partnerVotes = { 1: 0, 2: 0, 3: 0 };
+
+    // Game 3 State
+    let blitzRunning = false;
+    let blitzTimeLeft = 60;
+    let blitzTimerId = null;
+    let blitzScore = 0;
+    let blitzStreak = 0;
+    let blitzQIndex = 0;
+
+    function speakText(text) {
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {
+        // Silent fallback in sandboxed browsers
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function switchGameTab(gameKey) {
+      document.querySelectorAll(".game-panel").forEach(p => p.classList.add("hidden"));
+      const target = document.getElementById("game-panel-" + gameKey);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".game-tab-btn").forEach(btn => {
+        const key = btn.getAttribute("data-game");
+        btn.className = key === gameKey
+          ? "game-tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-violet-600 text-white shadow-xs"
+          : "game-tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200";
+      });
+    }
+
+    // =========================================================================
+    // 3. GAME 1: EMOJI LIE DETECTOR RENDERER
+    // =========================================================================
+    function renderLieCards() {
+      const grid = document.getElementById("emojiLieGrid");
+      document.getElementById("lieScoreCount").textContent = String(lieScore);
+
+      grid.innerHTML = LIE_CARDS.map(card => {
+        const isDone = Boolean(lieFlipped[card.id]);
+
+        if (isDone) {
+          return `
+            <div class="rounded-3xl border-2 border-emerald-400 bg-gradient-to-b from-emerald-50 to-white p-5 shadow-xs flex flex-col justify-between space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black uppercase">
+                  ✓ Lie Busted!
+                </span>
+                <button type="button" data-speak="${escapeHtml(card.correction)}"
+                  class="speak-pill px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold cursor-pointer">
+                  🔊 Say It
+                </button>
+              </div>
+
+              <div class="text-center py-2">
+                <div class="text-4xl mb-2">✅</div>
+                <p class="text-sm sm:text-base font-black text-emerald-950 leading-snug">
+                  "${escapeHtml(card.correction)}"
+                </p>
+              </div>
+
+              <button type="button" data-unflip-id="${card.id}"
+                class="unflip-lie-btn w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs cursor-pointer">
+                ↺ Flip Back
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div id="lie-card-box-${card.id}" class="rounded-3xl border-2 border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between space-y-4 transition">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-black uppercase">
+                🚨 False Statement #${card.id}
+              </span>
+              <button type="button" data-speak="${escapeHtml(card.falseStatement)}"
+                class="speak-pill text-xs font-extrabold text-slate-400 hover:text-violet-700 cursor-pointer">
+                🔊
+              </button>
+            </div>
+
+            <div class="text-center space-y-2 py-1">
+              <div class="text-5xl sm:text-6xl select-none">${card.emoji}</div>
+              <p class="text-base sm:text-lg font-black text-slate-900">
+                "${escapeHtml(card.falseStatement)}"
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-extrabold uppercase text-slate-400 text-center">Tap the right reply:</p>
+              ${card.shortOptions.map(opt => `
+                <button type="button" data-lie-id="${card.id}" data-lie-choice="${escapeHtml(opt)}"
+                  class="lie-choice-btn w-full py-2 px-3 rounded-xl bg-violet-50 hover:bg-violet-600 text-violet-900 hover:text-white border border-violet-200 font-extrabold text-xs transition cursor-pointer">
+                  ${escapeHtml(opt)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. GAME 2: 2 TRUTHS & 1 LIE SPINNER RENDERER
+    // =========================================================================
+    function renderSpinnerTopic() {
+      const t = SPINNER_TOPICS[topicIdx];
+      document.getElementById("spinnerRoundBadge").textContent = `Topic ${topicIdx + 1} of ${SPINNER_TOPICS.length}`;
+      document.getElementById("spinnerEmoji").textContent = t.emoji;
+      document.getElementById("spinnerTopicTitle").textContent = t.title;
+      document.getElementById("spinnerExampleLines").innerHTML = t.example;
+
+      document.querySelectorAll(".topic-pill-btn").forEach((btn, idx) => {
+        btn.className = idx === topicIdx
+          ? "topic-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-violet-600 text-white cursor-pointer"
+          : "topic-pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer";
+      });
+    }
+
+    function updateSpinTimerUI() {
+      const disp = document.getElementById("spinTimerDisplay");
+      const bar = document.getElementById("spinTimerBar");
+      disp.textContent = formatClock(spinTimeLeft);
+      bar.style.width = Math.round((spinTimeLeft / 45) * 100) + "%";
+      if (spinTimeLeft === 0) {
+        disp.classList.remove("text-violet-600");
+        disp.classList.add("text-rose-600");
+      } else {
+        disp.classList.remove("text-rose-600");
+        disp.classList.add("text-violet-600");
+      }
+    }
+
+    // =========================================================================
+    // 5. GAME 3: 60-SECOND BLITZ LOGIC & RENDERER
+    // =========================================================================
+    function renderBlitzQuestion() {
+      const q = BLITZ_QUESTIONS[blitzQIndex % BLITZ_QUESTIONS.length];
+      document.getElementById("blitzOriginalSentence").textContent = `"${q.original}"`;
+      document.getElementById("blitzTargetFrame").classList.remove("hidden");
+      document.getElementById("blitzSubjectPrefix").textContent = q.subject;
+
+      const grid = document.getElementById("blitzChoicesGrid");
+      grid.innerHTML = q.options.map(opt => `
+        <button type="button" data-blitz-opt="${escapeHtml(opt)}"
+          class="blitz-opt-btn py-4 px-5 rounded-2xl border-2 border-indigo-200 bg-white hover:bg-indigo-600 text-slate-900 hover:text-white font-black text-base sm:text-lg shadow-2xs transition cursor-pointer">
+          ${escapeHtml(opt)}
+        </button>
+      `).join("");
+    }
+
+    function startBlitzGame() {
+      clearInterval(blitzTimerId);
+      blitzRunning = true;
+      blitzTimeLeft = 60;
+      blitzScore = 0;
+      blitzStreak = 0;
+      blitzQIndex = 0;
+
+      document.getElementById("blitzTimerDisplay").textContent = "01:00";
+      document.getElementById("blitzScoreDisplay").textContent = "0";
+      document.getElementById("blitzStreakDisplay").textContent = "0";
+      document.getElementById("blitzFeedbackBanner").textContent = "Go! Tap the negative verb + opposite adjective!";
+      document.getElementById("blitzFeedbackBanner").className = "text-sm font-extrabold text-indigo-700 min-h-[24px]";
+      document.getElementById("btnStartBlitz").textContent = "↺ Restart 60s Blitz";
+
+      renderBlitzQuestion();
+
+      blitzTimerId = setInterval(() => {
+        if (blitzTimeLeft > 0) {
+          blitzTimeLeft--;
+          document.getElementById("blitzTimerDisplay").textContent = formatClock(blitzTimeLeft);
+        } else {
+          clearInterval(blitzTimerId);
+          blitzTimerId = null;
+          blitzRunning = false;
+          document.getElementById("blitzOriginalSentence").textContent = `⏰ Time's Up! Final Score: ${blitzScore}`;
+          document.getElementById("blitzTargetFrame").classList.add("hidden");
+          document.getElementById("blitzChoicesGrid").innerHTML = "";
+          document.getElementById("blitzFeedbackBanner").textContent = "Awesome job! Click Restart to beat your score!";
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 6. INITIALIZE LISTENERS ON DOMContentLoaded
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      renderLieCards();
+      renderSpinnerTopic();
+
+      // Game Tab Switcher
+      document.querySelectorAll(".game-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const game = btn.getAttribute("data-game");
+          if (game) switchGameTab(game);
+        });
+      });
+
+      // Wordlist Toggle
+      document.getElementById("btnToggleWordlist").addEventListener("click", () => {
+        wordlistOn = !wordlistOn;
+        document.getElementById("wordlistBar").classList.toggle("hidden", !wordlistOn);
+        document.getElementById("wordlistToggleText").textContent = wordlistOn
+          ? "📗 Wordlist: ON"
+          : "📗 Wordlist: OFF";
+      });
+
+      // Teacher Guide Toggle
+      document.getElementById("btnToggleTeacherGuide").addEventListener("click", () => {
+        teacherGuideOn = !teacherGuideOn;
+        document.querySelectorAll(".teacher-guide-box").forEach(box => {
+          box.classList.toggle("hidden", !teacherGuideOn);
+        });
+        document.getElementById("teacherGuideText").textContent = teacherGuideOn
+          ? "🎓 Teacher Guide: ON"
+          : "🎓 Teacher Guide: OFF";
+      });
+
+      // Game 1 Reset
+      document.getElementById("btnResetLies").addEventListener("click", () => {
+        lieFlipped = {};
+        lieScore = 0;
+        document.getElementById("lieFeedbackToast").textContent = "Cards reset! Bust all 8 lies!";
+        document.getElementById("lieFeedbackToast").className = "text-xs sm:text-sm font-extrabold text-slate-500";
+        renderLieCards();
+      });
+
+      // Game 2 Spinner Controls
+      document.getElementById("btnSpinTopic").addEventListener("click", () => {
+        topicIdx = (topicIdx + 1) % SPINNER_TOPICS.length;
+        renderSpinnerTopic();
+      });
+
+      document.querySelectorAll(".topic-pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          topicIdx = Number(btn.getAttribute("data-topic-idx")) || 0;
+          renderSpinnerTopic();
+        });
+      });
+
+      document.getElementById("btnSpinStart").addEventListener("click", () => {
+        if (spinTimerId) return;
+        spinTimerId = setInterval(() => {
+          if (spinTimeLeft > 0) {
+            spinTimeLeft--;
+            updateSpinTimerUI();
+          } else {
+            clearInterval(spinTimerId);
+            spinTimerId = null;
+          }
+        }, 1000);
+      });
+
+      document.getElementById("btnSpinPause").addEventListener("click", () => {
+        clearInterval(spinTimerId);
+        spinTimerId = null;
+      });
+
+      document.getElementById("btnSpinReset").addEventListener("click", () => {
+        clearInterval(spinTimerId);
+        spinTimerId = null;
+        spinTimeLeft = 45;
+        updateSpinTimerUI();
+      });
+
+      document.getElementById("btnResetPartnerVotes").addEventListener("click", () => {
+        partnerVotes = { 1: 0, 2: 0, 3: 0 };
+        document.getElementById("guessCount1").textContent = "0";
+        document.getElementById("guessCount2").textContent = "0";
+        document.getElementById("guessCount3").textContent = "0";
+      });
+
+      // Game 3 Blitz Start
+      document.getElementById("btnStartBlitz").addEventListener("click", startBlitzGame);
+
+      // Delegated Click Events for Dynamic Cards & Buttons
+      document.body.addEventListener("click", e => {
+        // Speak buttons
+        const spk = e.target.closest(".speak-pill");
+        if (spk) {
+          speakText(spk.getAttribute("data-speak") || "");
+          return;
+        }
+
+        // Game 1: Lie Detector Choice
+        const lieBtn = e.target.closest(".lie-choice-btn");
+        if (lieBtn) {
+          const id = Number(lieBtn.getAttribute("data-lie-id"));
+          const choice = lieBtn.getAttribute("data-lie-choice");
+          const card = LIE_CARDS.find(c => c.id === id);
+          if (!card) return;
+
+          const toast = document.getElementById("lieFeedbackToast");
+          if (choice === card.correctShort) {
+            if (!lieFlipped[id]) {
+              lieFlipped[id] = true;
+              lieScore++;
+            }
+            toast.textContent = "🎉 Ding! " + card.correction;
+            toast.className = "text-xs sm:text-sm font-black text-emerald-700 badge-bounce";
+            speakText(card.correction);
+            renderLieCards();
+          } else {
+            const box = document.getElementById("lie-card-box-" + id);
+            if (box) {
+              box.classList.remove("shake-wrong");
+              void box.offsetWidth;
+              box.classList.add("shake-wrong", "border-rose-400");
+            }
+            toast.textContent = "❌ Check the pronoun (he / she / they / I) and try again!";
+            toast.className = "text-xs sm:text-sm font-black text-rose-600";
+          }
+          return;
+        }
+
+        // Game 1: Unflip Card
+        const unflipBtn = e.target.closest(".unflip-lie-btn");
+        if (unflipBtn) {
+          const id = Number(unflipBtn.getAttribute("data-unflip-id"));
+          if (lieFlipped[id]) {
+            delete lieFlipped[id];
+            lieScore = Math.max(0, lieScore - 1);
+            renderLieCards();
+          }
+          return;
+        }
+
+        // Game 2: Partner Guess Vote
+        const voteBtn = e.target.closest(".guess-vote-btn");
+        if (voteBtn) {
+          const num = Number(voteBtn.getAttribute("data-guess-num"));
+          partnerVotes[num] = (partnerVotes[num] || 0) + 1;
+          document.getElementById("guessCount" + num).textContent = String(partnerVotes[num]);
+          return;
+        }
+
+        // Game 3: Blitz Option Tap
+        const blitzBtn = e.target.closest(".blitz-opt-btn");
+        if (blitzBtn && blitzRunning) {
+          const picked = blitzBtn.getAttribute("data-blitz-opt");
+          const q = BLITZ_QUESTIONS[blitzQIndex % BLITZ_QUESTIONS.length];
+          const banner = document.getElementById("blitzFeedbackBanner");
+
+          if (picked === q.correct) {
+            blitzScore += 10;
+            blitzStreak++;
+            document.getElementById("blitzScoreDisplay").textContent = String(blitzScore);
+            document.getElementById("blitzStreakDisplay").textContent = String(blitzStreak);
+            banner.textContent = `✅ YES! "${q.subject} ${q.correct}." (+10 pts)`;
+            banner.className = "text-sm font-black text-emerald-700 min-h-[24px]";
+            speakText(`${q.subject} ${q.correct}.`);
+            blitzQIndex++;
+            renderBlitzQuestion();
+          } else {
+            blitzStreak = 0;
+            document.getElementById("blitzStreakDisplay").textContent = "0";
+            blitzBtn.classList.add("shake-wrong", "border-rose-500", "bg-rose-50", "text-rose-800");
+            banner.textContent = `❌ Oops! Check 'm not / isn't / aren't + opposite word!`;
+            banner.className = "text-sm font-black text-rose-600 min-h-[24px]";
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
